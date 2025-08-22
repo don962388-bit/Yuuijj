@@ -1,0 +1,293 @@
+<!DOCTYPE html><html lang="mr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>परीक्षा (100 प्रश्न) – 90 मिनिटे</title>
+  <style>
+    :root{
+      --bg:#0b0b0f;--card:#15151d;--text:#e5e7eb;--muted:#9aa1b2;--accent:#22c55e;--danger:#ef4444;--brand:#4f46e5;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Inter,Arial,sans-serif;background:linear-gradient(180deg,#0b0b0f 0%,#0f1525 100%);color:var(--text);}
+    .wrap{max-width:900px;margin:0 auto;padding:24px}
+    .card{background:linear-gradient(180deg,#141827 0%,#0f1320 100%);border:1px solid #22263a;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid #22263a;}
+    .t{font-weight:700;letter-spacing:.2px}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid #26324e;background:#0f1525}
+    .timer{font-variant-numeric:tabular-nums}
+    .progress{height:8px;background:#1b2237;border-radius:999px;overflow:hidden}
+    .bar{height:100%;background:linear-gradient(90deg,#22c55e,#06b6d4);width:0%}
+    main{padding:20px}
+    .qhead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+    .qnum{min-width:64px;height:64px;border-radius:14px;background:#11162a;border:1px solid #273154;display:grid;place-items:center;font-weight:800}
+    .qtext{font-size:1.1rem;line-height:1.5}
+    .opts{margin:18px 0 4px;display:grid;gap:12px}
+    .opt{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid #273154;border-radius:14px;background:#0e1323;cursor:pointer;transition:.15s}
+    .opt:hover{transform:translateY(-1px);border-color:#35518f}
+    .opt input{margin-top:4px}
+    footer{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:18px 20px;border-top:1px solid #22263a}
+    .btn{appearance:none;border:1px solid #273154;background:#0f1525;color:var(--text);padding:12px 16px;border-radius:12px;font-weight:600;cursor:pointer;transition:.15s}
+    .btn:hover{transform:translateY(-1px);border-color:#35518f}
+    .btn.primary{background:linear-gradient(180deg,#4f46e5,#4338ca);border-color:#4338ca}
+    .btn.success{background:linear-gradient(180deg,#16a34a,#15803d);border-color:#15803d}
+    .btn.warn{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#b91c1c}
+    .muted{color:var(--muted)}
+    .hidden{display:none}
+    .pill{font-size:.85rem;padding:8px 10px;border-radius:999px;background:#0f1525;border:1px solid #273154}
+    .grid{display:grid;gap:12px}
+    .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media (max-width:700px){.two{grid-template-columns:1fr}}
+    .summary{padding:20px}
+    .ans{padding:12px;border:1px solid #273154;border-radius:12px;margin:8px 0;background:#0e1323}
+    .ans.correct{border-color:#15803d}
+    .ans.incorrect{border-color:#b91c1c}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="app">
+      <header>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <div class="t">🔰 Test – 100 प्रश्न</div>
+          <div class="badge"><span>⏱️ उरलेला वेळ:</span><strong class="timer" id="timer">--:--:--</strong></div>
+          <div class="badge"><span>📍 प्रगती:</span><strong id="progressTxt">Q 1 / 100</strong></div>
+        </div>
+        <div class="pill" id="scorePill">गुण: 0</div>
+      </header><div class="progress"><div class="bar" id="progressBar"></div></div>
+
+  <main>
+    <div class="qhead">
+      <div class="qnum" aria-hidden="true"><span id="qNumber">1</span></div>
+      <div class="qtext" id="qText">इथे प्रश्न दिसेल…</div>
+    </div>
+
+    <form id="optionsForm" class="opts" aria-label="पर्याय">
+      <!-- options injected here -->
+    </form>
+
+    <div class="muted" id="hint"></div>
+  </main>
+
+  <footer>
+    <div class="grid two" style="width:100%">
+      <div>
+        <button class="btn" id="backBtn">⬅️ मागे</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn warn" id="resetBtn" title="संपूर्ण चाचणी रिसेट">🔄 Reset</button>
+        <button class="btn primary" id="nextBtn">पुढे ➡️</button>
+      </div>
+    </div>
+  </footer>
+
+  <section id="resultSection" class="hidden">
+    <div class="summary">
+      <h2>निकाल</h2>
+      <p id="summaryLine">—</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+        <span class="pill" id="pillAccuracy">Accuracy: —</span>
+        <span class="pill" id="pillTime">वेळ: —</span>
+      </div>
+      <div id="review"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆️ वर जा</button>
+        <button class="btn success" onclick="restart()">🔁 पुन्हा सुरू करा</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+  </div>  <script>
+    // ===== CONFIG =====
+    // Exam duration (in minutes). Default 90 = 1 तास 30 मिनिटे
+    const EXAM_MINUTES = 90; // "Test 1.30 time" → 90 mins. बदलायचा असल्यास इथे बदला.
+    const TOTAL_QUESTIONS = 100;
+
+    // ===== DATA: generate 100 placeholder questions =====
+    function buildQuestions(){
+      const arr=[];
+      for(let i=1;i<=TOTAL_QUESTIONS;i++){
+        arr.push({
+          id:i,
+          q:`प्रश्न ${i}: खालीलपैकी योग्य पर्याय निवडा` ,
+          options:[`पर्याय A (${i})`,`पर्याय B (${i})`,`पर्याय C (${i})`,`पर्याय D (${i})`],
+          answer: (i%4) // correct index 0..3 (rotating)
+        });
+      }
+      // EXAMPLE: Replace any question by editing here
+      // arr[0] = { id:1, q:"भारताची राजधानी कोणती?", options:["मुंबई","दिल्ली","कोलकाता","चेन्नई"], answer:1 };
+      return arr;
+    }
+
+    // ===== STATE =====
+    const questions = buildQuestions();
+    let current = 0; // 0-based index
+    const marked = new Map(); // qIndex -> optionIndex
+    let score = 0;
+    let startedAt = Date.now();
+    let endsAt = startedAt + EXAM_MINUTES*60*1000;
+    let timerId = null;
+
+    // ===== DOM =====
+    const qNumber = document.getElementById('qNumber');
+    const qText = document.getElementById('qText');
+    const form = document.getElementById('optionsForm');
+    const nextBtn = document.getElementById('nextBtn');
+    const backBtn = document.getElementById('backBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const progressBar = document.getElementById('progressBar');
+    const progressTxt = document.getElementById('progressTxt');
+    const timerEl = document.getElementById('timer');
+    const hint = document.getElementById('hint');
+    const resultSection = document.getElementById('resultSection');
+    const scorePill = document.getElementById('scorePill');
+
+    function fmtLeft(ms){
+      if(ms<0) ms=0;
+      const s = Math.floor(ms/1000);
+      const hh = Math.floor(s/3600).toString().padStart(2,'0');
+      const mm = Math.floor((s%3600)/60).toString().padStart(2,'0');
+      const ss = Math.floor(s%60).toString().padStart(2,'0');
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function tick(){
+      const left = endsAt - Date.now();
+      timerEl.textContent = fmtLeft(left);
+      const elapsed = Date.now() - startedAt;
+      const pct = Math.min(100, (elapsed/(EXAM_MINUTES*60*1000))*100);
+      // Use progress bar for question progress instead of time? We'll keep time on header, bar for question progress:
+      const qPct = ((current+1)/questions.length)*100;
+      progressBar.style.width = qPct+"%";
+      if(left<=0){
+        clearInterval(timerId);
+        finish();
+      }
+    }
+
+    function render(){
+      const q = questions[current];
+      qNumber.textContent = current+1;
+      qText.textContent = q.q;
+      progressTxt.textContent = `Q ${current+1} / ${questions.length}`;
+      form.innerHTML = '';
+      q.options.forEach((opt,i)=>{
+        const id = `q${q.id}_opt${i}`;
+        const label = document.createElement('label');
+        label.className = 'opt';
+        label.setAttribute('for',id);
+        label.innerHTML = `<input id="${id}" type="radio" name="opt" value="${i}"> <div>${opt}</div>`;
+        form.appendChild(label);
+      });
+      // restore selection
+      const sel = marked.get(current);
+      if(sel!=null){
+        const inp = form.querySelector(`input[value="${sel}"]`);
+        if(inp) inp.checked = true;
+      }
+      // nav buttons
+      backBtn.disabled = current===0;
+      if(current===questions.length-1){
+        nextBtn.textContent = 'सबमिट करा ✅';
+        nextBtn.classList.remove('primary');
+        nextBtn.classList.add('success');
+      }else{
+        nextBtn.textContent = 'पुढे ➡️';
+        nextBtn.classList.add('primary');
+        nextBtn.classList.remove('success');
+      }
+      hint.textContent = '';
+      scorePill.textContent = `गुण: ${score}`;
+    }
+
+    function saveSelection(){
+      const checked = form.querySelector('input[name="opt"]:checked');
+      if(checked){
+        marked.set(current, Number(checked.value));
+      }
+    }
+
+    function calcScore(){
+      let s=0;
+      questions.forEach((q,idx)=>{
+        if(marked.get(idx)===q.answer) s++;
+      });
+      return s;
+    }
+
+    function finish(){
+      // lock UI
+      document.querySelector('main').classList.add('hidden');
+      document.querySelector('footer').classList.add('hidden');
+      resultSection.classList.remove('hidden');
+
+      score = calcScore();
+      const total = questions.length;
+      const accuracy = ((score/total)*100).toFixed(1);
+      const spent = EXAM_MINUTES*60*1000 - Math.max(0, endsAt - Date.now());
+
+      document.getElementById('summaryLine').textContent = `एकूण ${total} पैकी तुमचे गुण: ${score}`;
+      document.getElementById('pillAccuracy').textContent = `Accuracy: ${accuracy}%`;
+      document.getElementById('pillTime').textContent = `वेळ: ${fmtLeft(spent)}`;
+
+      // Review list
+      const review = document.getElementById('review');
+      review.innerHTML = '<h3>तपासणी (Review):</h3>';
+      questions.forEach((q,idx)=>{
+        const your = marked.has(idx) ? q.options[marked.get(idx)] : 'निवडले नाही';
+        const correct = q.options[q.answer];
+        const ok = marked.get(idx)===q.answer;
+        const div = document.createElement('div');
+        div.className = 'ans ' + (ok?'correct':'incorrect');
+        div.innerHTML = `<div><strong>Q${idx+1}.</strong> ${q.q}</div>
+                         <div>तुमचे उत्तर: <em>${your}</em></div>
+                         <div>योग्य उत्तर: <strong>${correct}</strong></div>`;
+        review.appendChild(div);
+      });
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function restart(){
+      // hard reset state
+      current = 0; marked.clear(); score = 0;
+      startedAt = Date.now(); endsAt = startedAt + EXAM_MINUTES*60*1000;
+      document.querySelector('main').classList.remove('hidden');
+      document.querySelector('footer').classList.remove('hidden');
+      resultSection.classList.add('hidden');
+      if(timerId) clearInterval(timerId);
+      timerId = setInterval(tick, 1000);
+      render();
+    }
+
+    // ===== EVENTS =====
+    form.addEventListener('change', (e)=>{ saveSelection(); });
+    nextBtn.addEventListener('click', (e)=>{
+      e.preventDefault();
+      saveSelection();
+      if(current < questions.length-1){
+        current++;
+        render();
+      }else{
+        finish();
+      }
+    });
+    backBtn.addEventListener('click', (e)=>{
+      e.preventDefault();
+      saveSelection();
+      if(current>0){
+        current--; render();
+      }
+    });
+    resetBtn.addEventListener('click',(e)=>{
+      e.preventDefault();
+      if(confirm('संपूर्ण चाचणी रिसेट करायची?')){ restart(); }
+    });
+
+    // ===== INIT =====
+    render();
+    timerId = setInterval(tick,1000);
+    tick();
+  </script></body>
+</html>
